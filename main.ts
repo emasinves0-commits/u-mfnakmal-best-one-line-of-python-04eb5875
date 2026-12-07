@@ -1,12 +1,10 @@
-// calmoon2 — the month you are standing in, lit by the actual moon.
-// Epoch: new moon 2000-01-06; synodic month 29.53 days; today reverse-video.
-import { writeFileSync, chmodSync, mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
 
-const almanacLine: string = "import calendar as c,datetime as dt,re,math as m;d=dt.date.today();a=(d-dt.date(2000,1,6)).days%29.53;print(re.sub(rf'\\b{d.day}\\b',f'\\033[7m{d.day}\\033[0m',c.month(d.year,d.month)),'🌑🌒🌓🌔🌕🌖🌗🌘'[round(a/29.53*8)%8],f'{50*(1-m.cos(2*m.pi*a/29.53)):.0f}% lit, full moon {(d+dt.timedelta((14.77-a)%29.53)).isoformat()}')";
+const ENTRY = "import os,sys,time,subprocess as sp;c=sys.argv[1:];m=lambda:{f:os.stat(f).st_mtime for f in os.listdir()};p=[m()];sp.run(c);[(print('\\033[2J\\033[H↻ changed',time.strftime('%H:%M:%S')),sp.run(c),p.__setitem__(0,m()))for _ in iter(int,1)if time.sleep(.5)or m()!=p[0]]";
 
-const outDir: string = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-const entryPath: string = join(outDir, "entry.txt");
-writeFileSync(entryPath, almanacLine, "utf8");
-chmodSync(entryPath, 0o644);
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, ENTRY + "\n", "utf-8");
+chmodSync(outPath, 0o644);
